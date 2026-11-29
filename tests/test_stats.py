@@ -143,7 +143,7 @@ def test_an_app_that_is_down_or_not_updated_yet_is_named_and_left_out_of_the_sum
     assert by["time"]["state"] == "problem" and "didn't answer" in by["time"]["why"] and "accounts" not in by["time"]
     assert by["plans"]["state"] == "not_reporting" and "next deploy" in by["plans"]["why"]
     assert by["finances"]["state"] == "problem" and "administrator" in by["finances"]["why"]
-    assert by["lists"]["state"] == "ok" and got["reporting"] == 3
+    assert by["lists"]["state"] == "ok" and got["reporting"] == 4
     assert {n["name"] for n in got["not_reporting"]} == {"Time", "Plans", "Finances"}
 
 

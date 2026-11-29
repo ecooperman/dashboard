@@ -20,7 +20,7 @@ if ENV != "production":
     ADMIN_EMAILS.add(DEV_USER_EMAIL)
 
 # The apps the landing page links to. `access` says who sees one:
-#   "member" - the app has its own accounts (lists, trips, time, plans, finances, resume): a person sees it only if THAT app says they
+#   "member" - the app has its own accounts (lists, trips, time, plans, finances, resume, sales): a person sees it only if THAT app says they
 #              have an account (asked over localhost with their own session cookie, see app/access.py);
 #   "admin"  - a private app with no accounts yet (flights): only the administrators see it.
 # Administrators see every app, except one marked `"hidden": True`: that app keeps running and keeps its address (and may still use the shared
@@ -39,7 +39,7 @@ APPS = [
     {"key": "resume", "name": "Jobs", "host": "jobs.evancooperman.com", "port": 8041, "icon": "briefcase",
      "blurb": "Collect jobs, see how well each fits you, and get a resume and cover letter made for each.", "access": "member"},
     {"key": "sales", "name": "Sales", "host": "sell.evancooperman.com", "port": 8100, "icon": "tag",
-     "blurb": "What is for sale, who asked first, and when they pick it up.", "access": "admin"},
+     "blurb": "What is for sale, who asked first, and when they pick it up.", "access": "member"},
     {"key": "flights", "name": "Flights", "host": "flights.evancooperman.com", "port": 8050, "icon": "plane",
      "blurb": "Flight market agents.", "access": "admin", "hidden": True},
 ]
@@ -53,6 +53,7 @@ APP_API_BASE = {
     "plans": os.environ.get("PLANS_API_BASE", "http://127.0.0.1:8020"),
     "finances": os.environ.get("FINANCES_API_BASE", "http://127.0.0.1:8080"),
     "resume": os.environ.get("RESUME_API_BASE", "http://127.0.0.1:8041"),  # the resume ADMIN app (8041), not the public site
+    "sales": os.environ.get("SALES_API_BASE", "http://127.0.0.1:8100"),
 }
 # How often (at most) the administrator is told about new requests for access: one message for everything asked since the last
 # one, instead of one per request. The Users page and the home page's count are always up to date regardless.
@@ -89,6 +90,7 @@ APP_USERS = {
     "plans": {"route": "/api/users", "revoke": "patch"},
     "finances": {"route": "/api/users", "revoke": "patch"},
     "resume": {"route": "/api/users", "revoke": "patch"},
+    "sales": {"route": "/api/users", "revoke": "patch"},
 }
 APP_CALL_TIMEOUT = 10  # seconds, for changes (a slow app is reported, not waited on forever)
 
