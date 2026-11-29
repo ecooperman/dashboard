@@ -47,6 +47,24 @@ deploy) the home page shows it as a red tile with "Couldn't check your access ju
 (offered as a request), and a 401 or a redirect (the app doesn't recognise their sign-in) just leaves the app off.
 Still to come: the apps' own Users pages becoming links here.
 
+## The app catalog, and adding an app
+
+`APPS` in `app/config.py` is the one list of apps. Everything that mentions an app (the landing page and its locked tiles, the
+navigation, the Users page, the stats and usage-trend pages, the feedback inbox, the request-access flow) loops over it, and so
+do the tests (`tests/catalog.py`), so **a new app is one entry** there and nothing else in the dashboard changes. An entry says its
+key, name, host, port, icon, blurb and `access`; a `member` app (one with its own accounts) also says its `repo`, its `database`
+file and, if it differs from the usual, its `users` route. `config.catalog_problems()` checks every entry (no duplicate port or host,
+an icon that exists, the app reached only on this machine) and `tests/test_catalog.py` fails the deploy on any problem.
+
+A new member app:
+1. It answers `GET /api/me` (200 with an account, 403 without), the Users routes (`GET`/`POST /api/users` and `PATCH /api/users/{id}`;
+   `sales/app/routers/users.py` is the model) and `GET /api/admin/stats` (`sales/app/routers/stats.py`), all administrators only.
+2. Add its entry to `APPS`.
+3. Add the same `repo: database` pair to `APP_DATABASES` in `shared-python/shared_python/directory.py` (the catalog is the source of
+   truth; `test_every_member_app_is_known_to_the_people_directory` fails until they agree). That is what makes its people appear in the
+   Add-box suggestions of the other apps.
+4. Run `pytest`. Nothing else should need editing.
+
 ## Run it locally
 
 ```bash

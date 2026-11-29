@@ -6,6 +6,7 @@ import pytest
 import requests
 
 from app import config, people, stats
+from tests import catalog
 from tests.test_home import key, production  # noqa: F401 - fixtures
 from tests.test_people import ADMIN, PORTS, Reply, admin, person as sign_in_as  # noqa: F401 - fixtures
 
@@ -143,7 +144,7 @@ def test_an_app_that_is_down_or_not_updated_yet_is_named_and_left_out_of_the_sum
     assert by["time"]["state"] == "problem" and "didn't answer" in by["time"]["why"] and "accounts" not in by["time"]
     assert by["plans"]["state"] == "not_reporting" and "next deploy" in by["plans"]["why"]
     assert by["finances"]["state"] == "problem" and "administrator" in by["finances"]["why"]
-    assert by["lists"]["state"] == "ok" and got["reporting"] == 4
+    assert by["lists"]["state"] == "ok" and got["reporting"] == len(catalog.MEMBERS) - 3  # time is down, plans too old, finances refused
     assert {n["name"] for n in got["not_reporting"]} == {"Time", "Plans", "Finances"}
 
 

@@ -8,14 +8,15 @@ from shared_python import notify
 
 from app import config, people
 from app.main import app
+from tests import catalog
 from tests.test_home import apps_say, client, id_token, key, production  # noqa: F401 - fixtures
 
 ADMIN = "admin@example.com"
-PORTS = {":8030": "lists", ":8060": "trips", ":8010": "time", ":8020": "plans", ":8080": "finances", ":8041": "resume", ":8100": "sales"}
+PORTS = catalog.PORTS
 
 
 class Apps:
-    """Stands in for the five apps' administrator Users routes on this machine; records every call."""
+    """Stands in for every member app's administrator Users routes on this machine; records every call."""
 
     def __init__(self):
         self.users = {k: [] for k in PORTS.values()}  # app -> [{"id", "email", "status", "is_admin"}]
@@ -152,10 +153,10 @@ def test_the_grid_merges_every_app_and_says_who_may_use_what(admin, apps):
     apps.put("finances", "bob@example.com")
     apps.put("lists", "legacy-owner@lists.invalid")  # a placeholder is never a person
     got = admin.get("/api/people").json()
-    assert [a["key"] for a in got["apps"]] == ["lists", "trips", "time", "plans", "finances", "resume", "sales"]
+    assert [a["key"] for a in got["apps"]] == catalog.MEMBER_KEYS
     rows = {p["email"]: p["access"] for p in got["people"]}
     assert set(rows) == {ADMIN, "ann@example.com", "bob@example.com"}
-    assert rows["ann@example.com"] == {"lists": "active", "trips": "removed", "time": "none", "plans": "none", "finances": "none", "resume": "none", "sales": "none"}
+    assert rows["ann@example.com"] == {**{k: "none" for k in catalog.MEMBER_KEYS}, "lists": "active", "trips": "removed"}
     assert rows[ADMIN]["lists"] == "admin" and rows["bob@example.com"]["finances"] == "active"
     assert got["problems"] == {}
 
@@ -197,7 +198,7 @@ def test_the_apps_are_called_on_this_machine_with_only_the_administrators_cookie
         assert call["headers"] == {"X-Brassworks-Probe": "1", "Cookie": cookie}  # only their cookie, and marked so the app does not count it as use
         assert call["allow_redirects"] is False
     # only the fixed localhost addresses: nothing the request said decides where they go
-    assert {c["app"] for c in apps.calls} == {"lists", "trips", "time", "plans", "finances", "resume", "sales"}
+    assert {c["app"] for c in apps.calls} == set(catalog.MEMBER_KEYS)
 
 
 def test_an_app_that_bounces_to_a_sign_in_is_a_problem_and_nothing_is_followed(admin, apps):
@@ -268,8 +269,7 @@ def test_ticking_a_box_lets_them_in_and_tells_them(admin, apps, mail):
 
 
 @pytest.mark.parametrize("app_key,method,suffix", [
-    ("lists", "POST", "/revoke"), ("trips", "POST", "/revoke"),
-    ("time", "PATCH", ""), ("plans", "PATCH", ""), ("finances", "PATCH", ""), ("resume", "PATCH", ""), ("sales", "PATCH", ""),
+    (a["key"], "POST" if a["users"]["revoke"] == "action" else "PATCH", "/revoke" if a["users"]["revoke"] == "action" else "") for a in catalog.MEMBERS
 ])
 def test_unticking_removes_access_the_way_each_app_does_it(admin, apps, mail, app_key, method, suffix):
     apps.put(app_key, "ann@example.com")
