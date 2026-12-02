@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from shared_python import account_lookup, auth, csrf, key_providers, keystore, oidc_login, pages
 
-from . import access, config, feedback, keys, people, stats, trend
+from . import access, config, feedback, keys, people, stats, trend, tutorials
 
 # The front door for every app: /auth/login, /auth/callback and /auth/logout (shared_python.oidc_login)
 # sign people in through the identity provider and set the session cookie for the whole parent
@@ -300,6 +300,45 @@ def delete_feedback(message_id: int, request: Request):
 
 class AccessChanged(BaseModel):
     email: str
+
+
+# --- Finished tutorials, for every app (app/tutorials.py) -------------------------------------------------------------------------
+
+
+class TutorialsDone(BaseModel):
+    done: List[str] = Field(max_length=50)
+
+
+def _tutorials(call):
+    try:
+        return JSONResponse({"done": call()}, headers={"Cache-Control": "no-store"})
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/internal/tutorials/{app_key}")
+def tutorials_done(app_key: str, request: Request):
+    """Which tutorials this signed-in person has finished in one app (shared_python.tutorial_progress). The person is whoever the forwarded
+    sign-in cookie says, so an app can read or change only the person using it. Only for the apps on this machine."""
+    _no_internet(request)
+    email = signed_in_email(request)
+    return _tutorials(lambda: tutorials.done(email, app_key))
+
+
+@app.post("/internal/tutorials/{app_key}")
+def tutorials_finished(app_key: str, body: TutorialsDone, request: Request):
+    """Records tutorials as finished (a repeat keeps the first time); answers with everything finished in that app."""
+    _no_internet(request)
+    email = signed_in_email(request)
+    return _tutorials(lambda: tutorials.mark(email, app_key, body.done))
+
+
+@app.delete("/internal/tutorials/{app_key}")
+def tutorials_reset(app_key: str, request: Request):
+    """Forgets every checkmark this person has in one app (the menu's Reset checkmarks)."""
+    _no_internet(request)
+    email = signed_in_email(request)
+    return _tutorials(lambda: (tutorials.reset(email, app_key), {})[1])
 
 
 @app.post("/internal/access-changed", status_code=204)

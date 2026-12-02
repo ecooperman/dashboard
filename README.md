@@ -135,3 +135,11 @@ Trips and Jobs ask for it at the moment they use it (`shared_python.user_keys` -
 sign-in cookie, so an app can only get the key of someone signed in and using it right now. The route refuses anything that came through the internet.
 A request with no sign-in (the Chrome extension's token door) gets no key. Only people let into an app (or an administrator) may save one.
 
+## Finished tutorials (one record per person, for every app)
+
+The tutorials run in each app's pages (shared-assets' `tutorial.js`). Which ones a person has finished is kept here, once, so the checkmarks follow
+them to every device and browser: `tutorials_done` in `people.db` (`app/tutorials.py`), one row per person, app and tutorial id with the time it was
+first finished, and nothing the person typed. Apps reach it through `shared_python.tutorial_progress` (`GET`/`POST`/`DELETE /internal/tutorials/<app>`),
+forwarding the person's OWN sign-in cookie, so an app reads or changes only the person using it; the routes refuse anything that came through the internet.
+At most 50 ids per call and 200 per person per app. Nothing to configure.
+
