@@ -58,7 +58,8 @@ APPS = [
     {"key": "sales", "name": "Sales", "host": "sell.evancooperman.com", "port": 8100, "icon": "tag",
      "blurb": "What is for sale, who asked first, and when they pick it up.", "access": "member", "repo": "sales", "database": "sales.db"},
     {"key": "bookmarks", "name": "Bookmarks", "host": "bookmarks.evancooperman.com", "port": 8110, "icon": "link",
-     "blurb": "Every bookmark from every browser and profile, in one place.", "access": "admin"},
+     "blurb": "Every bookmark from every browser and profile, in one place.", "access": "member", "repo": "bookmarks",
+     "database": "bookmarks.db"},
     {"key": "flights", "name": "Flights", "host": "flights.evancooperman.com", "port": 8050, "icon": "plane",
      "blurb": "Flight market agents.", "access": "admin", "hidden": True},
 ]
