@@ -4,3 +4,7 @@ __pycache__/
 .DS_Store
 .idea/
 *.db
+
+# SQLite write-ahead log and shared-memory files, next to the database while the app runs
+*.db-wal
+*.db-shm
