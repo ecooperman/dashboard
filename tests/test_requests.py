@@ -525,7 +525,7 @@ def test_the_menus_apps_are_forgotten_even_when_an_app_would_not_answer(producti
     cache = _remembered(BOB)
     apps.down.add("lists")
     person(production, key, ADMIN)
-    assert production.put("/api/people/access", json={"email": BOB, "app": "lists", "enabled": True}).status_code == 502
+    assert production.put("/api/people/access", json={"email": BOB, "app": "lists", "enabled": True}).status_code == 503
     assert BOB not in cache
 
 

@@ -275,7 +275,7 @@ def import_jobs_feedback(request: Request):
     except (requests.RequestException, ValueError):
         rows = None
     if rows is None:
-        raise HTTPException(status_code=502, detail="The Jobs app didn't give up its messages. Try again in a moment.")
+        raise HTTPException(status_code=503, detail="The Jobs app didn't give up its messages. Try again in a moment.")
     return {"copied": feedback.import_from_jobs(rows)}
 
 
@@ -614,7 +614,7 @@ def change_access(body: AccessChange, request: Request, background: BackgroundTa
         else:
             result = people.revoke(target, email, cookie)
     except people.AppProblem as exc:
-        raise HTTPException(status_code=502, detail=str(exc))
+        raise HTTPException(status_code=503, detail=str(exc))
     finally:
         access.forget_apps(email)  # whatever happened, ask the apps afresh next time
     return {"result": result}

@@ -283,7 +283,7 @@ def test_unticking_removes_access_the_way_each_app_does_it(admin, apps, mail, ap
 def test_an_administrators_access_cannot_be_unticked(admin, apps):
     apps.put("lists", "second@example.com", is_admin=True)
     resp = admin.put("/api/people/access", json={"email": "second@example.com", "app": "lists", "enabled": False})
-    assert resp.status_code == 502 and "administrator" in resp.json()["detail"]
+    assert resp.status_code == 503 and "administrator" in resp.json()["detail"]
     assert apps.users["lists"][0]["status"] == "active"
 
 
@@ -294,7 +294,7 @@ def test_unticking_someone_the_app_does_not_know_is_a_quiet_no_op(admin, apps):
 def test_an_app_failing_is_reported_as_an_error_and_the_box_is_not_assumed_changed(admin, apps, mail):
     apps.down.add("lists")
     resp = admin.put("/api/people/access", json={"email": "ann@example.com", "app": "lists", "enabled": True})
-    assert resp.status_code == 502 and "Lists didn't answer" in resp.json()["detail"] and mail == []
+    assert resp.status_code == 503 and "Lists didn't answer" in resp.json()["detail"] and mail == []
 
 
 def test_only_the_five_apps_can_be_named_flights_has_no_people(admin, apps):

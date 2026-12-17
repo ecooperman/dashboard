@@ -157,5 +157,5 @@ def test_a_jobs_app_that_does_not_answer_is_a_502_and_nothing_is_marked_copied(a
         raise requests.ConnectionError("down")
 
     monkeypatch.setattr(requests, "get", down)
-    assert admin.post("/api/feedback/import-jobs").status_code == 502
+    assert admin.post("/api/feedback/import-jobs").status_code == 503
     assert admin.get("/api/feedback").json()["can_import_jobs"] is True
